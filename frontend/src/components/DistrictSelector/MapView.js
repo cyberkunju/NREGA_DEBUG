@@ -17,8 +17,8 @@ const MapViewController = ({ center, zoom }) => {
 };
 
 const MapView = ({ onDistrictSelect }) => {
-  const [mapCenter, setMapCenter] = useState([20.5937, 78.9629]); // India center
-  const [mapZoom, setMapZoom] = useState(5);
+  const [mapCenter] = useState([20.5937, 78.9629]); // India center
+  const [mapZoom] = useState(5);
   const [districtData, setDistrictData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -50,11 +50,6 @@ const MapView = ({ onDistrictSelect }) => {
       setError('Failed to load map data');
       setLoading(false);
     }
-  };
-
-  const handleZoomIn = () => {
-    // Zoom in on the map
-    setMapZoom(prev => Math.min(prev + 1, 18));
   };
 
   const handleDistrictClick = (districtName) => {
