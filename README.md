@@ -47,27 +47,36 @@ mgnrega-report-card/
 
 ## Quick Start with Docker 🐳 (Recommended)
 
-The fastest way to run the entire application:
+The fastest way to run the entire application with **real government data**:
 
 ### 1. Install Docker Desktop
 Download and install from: https://www.docker.com/products/docker-desktop
 
-### 2. Start the Application
+### 2. Run Setup Script
 
-**Option A: Double-click** `start-docker.bat`
-
-**Option B: Command line**
-```cmd
-docker-compose up
+**Linux/Mac:**
+```bash
+./setup-with-real-data.sh
 ```
+
+**Windows:**
+```bash
+setup-with-real-data.bat
+```
+
+This will:
+- Start the database and backend services
+- Fetch **real data** from data.gov.in API (no sample/test data)
+- Automatically populate all districts across India
+- Start the frontend
 
 ### 3. Open in Browser
 - Frontend: http://localhost:3000
 - Backend API: http://localhost:3001/api/health
 
-That's it! The database is automatically initialized with 75 districts.
+**See [REAL_DATA_SETUP.md](REAL_DATA_SETUP.md) for detailed documentation.**
 
-**See [README-DOCKER.md](README-DOCKER.md) for complete Docker documentation.**
+**Note**: The application uses **only real government data** from data.gov.in - no sample, test, or demo data is used.
 
 ---
 
