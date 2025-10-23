@@ -33,23 +33,15 @@ const MapView = ({ onDistrictSelect }) => {
     try {
       setLoading(true);
       
-      // For now, we'll create a simplified GeoJSON with district centroids
-      // In production, you would load actual boundary data from a file or API
+      // Note: Map view is currently simplified to show India's map.
+      // Districts are accessible via the search bar.
+      // In future, actual district boundary GeoJSON data can be loaded here.
+      
+      // For now, we show an empty feature collection
+      // The search functionality provides access to all districts
       const mockDistrictData = {
         type: 'FeatureCollection',
-        features: [
-          // Sample districts with approximate coordinates
-          { type: 'Feature', properties: { name: 'Agra', state: 'Uttar Pradesh' }, geometry: { type: 'Point', coordinates: [78.0081, 27.1767] } },
-          { type: 'Feature', properties: { name: 'Aligarh', state: 'Uttar Pradesh' }, geometry: { type: 'Point', coordinates: [78.0880, 27.8974] } },
-          { type: 'Feature', properties: { name: 'Allahabad', state: 'Uttar Pradesh' }, geometry: { type: 'Point', coordinates: [81.8463, 25.4358] } },
-          { type: 'Feature', properties: { name: 'Ambedkar Nagar', state: 'Uttar Pradesh' }, geometry: { type: 'Point', coordinates: [82.4042, 26.4059] } },
-          { type: 'Feature', properties: { name: 'Amethi', state: 'Uttar Pradesh' }, geometry: { type: 'Point', coordinates: [81.8129, 26.1594] } },
-          { type: 'Feature', properties: { name: 'Amroha', state: 'Uttar Pradesh' }, geometry: { type: 'Point', coordinates: [78.4675, 28.9034] } },
-          { type: 'Feature', properties: { name: 'Auraiya', state: 'Uttar Pradesh' }, geometry: { type: 'Point', coordinates: [79.5130, 26.4648] } },
-          { type: 'Feature', properties: { name: 'Azamgarh', state: 'Uttar Pradesh' }, geometry: { type: 'Point', coordinates: [83.1840, 26.0685] } },
-          { type: 'Feature', properties: { name: 'Baghpat', state: 'Uttar Pradesh' }, geometry: { type: 'Point', coordinates: [77.2167, 28.9500] } },
-          { type: 'Feature', properties: { name: 'Bahraich', state: 'Uttar Pradesh' }, geometry: { type: 'Point', coordinates: [81.5947, 27.5742] } },
-        ]
+        features: []
       };
 
       setDistrictData(mockDistrictData);
@@ -60,10 +52,9 @@ const MapView = ({ onDistrictSelect }) => {
     }
   };
 
-  const handleStateClick = () => {
-    // Zoom to Uttar Pradesh
-    setMapCenter([26.8467, 80.9462]);
-    setMapZoom(7);
+  const handleZoomIn = () => {
+    // Zoom in on the map
+    setMapZoom(prev => Math.min(prev + 1, 18));
   };
 
   const handleDistrictClick = (districtName) => {
@@ -134,12 +125,8 @@ const MapView = ({ onDistrictSelect }) => {
   return (
     <div className="map-view">
       <div className="map-instructions">
-        <p>📍 Click on a district marker to view its report card</p>
-        {mapZoom < 7 && (
-          <button className="zoom-up-button" onClick={handleStateClick}>
-            Zoom to Uttar Pradesh
-          </button>
-        )}
+        <p>🔍 Use the search bar above to find and select your district</p>
+        <p>📍 Map shows India - all districts across India are available via search</p>
       </div>
       
       <MapContainer

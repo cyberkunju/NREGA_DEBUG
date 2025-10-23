@@ -14,7 +14,7 @@
 CREATE TABLE IF NOT EXISTS districts (
   id SERIAL PRIMARY KEY,
   name VARCHAR(100) UNIQUE NOT NULL,
-  state VARCHAR(100) NOT NULL DEFAULT 'Uttar Pradesh',
+  state VARCHAR(100) NOT NULL DEFAULT 'India',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -87,85 +87,10 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE O
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO etl_user;
 
 -- ============================================
--- Insert sample district data for Uttar Pradesh
+-- Note: Districts will be populated automatically by the ETL service
+-- when it fetches data from the government API.
+-- No sample data is needed here as the ETL will ensure all districts exist.
 -- ============================================
-INSERT INTO districts (name, state) VALUES
-  ('Agra', 'Uttar Pradesh'),
-  ('Aligarh', 'Uttar Pradesh'),
-  ('Ambedkar Nagar', 'Uttar Pradesh'),
-  ('Amethi', 'Uttar Pradesh'),
-  ('Amroha', 'Uttar Pradesh'),
-  ('Auraiya', 'Uttar Pradesh'),
-  ('Ayodhya', 'Uttar Pradesh'),
-  ('Azamgarh', 'Uttar Pradesh'),
-  ('Baghpat', 'Uttar Pradesh'),
-  ('Bahraich', 'Uttar Pradesh'),
-  ('Ballia', 'Uttar Pradesh'),
-  ('Balrampur', 'Uttar Pradesh'),
-  ('Banda', 'Uttar Pradesh'),
-  ('Barabanki', 'Uttar Pradesh'),
-  ('Bareilly', 'Uttar Pradesh'),
-  ('Basti', 'Uttar Pradesh'),
-  ('Bhadohi', 'Uttar Pradesh'),
-  ('Bijnor', 'Uttar Pradesh'),
-  ('Budaun', 'Uttar Pradesh'),
-  ('Bulandshahr', 'Uttar Pradesh'),
-  ('Chandauli', 'Uttar Pradesh'),
-  ('Chitrakoot', 'Uttar Pradesh'),
-  ('Deoria', 'Uttar Pradesh'),
-  ('Etah', 'Uttar Pradesh'),
-  ('Etawah', 'Uttar Pradesh'),
-  ('Farrukhabad', 'Uttar Pradesh'),
-  ('Fatehpur', 'Uttar Pradesh'),
-  ('Firozabad', 'Uttar Pradesh'),
-  ('Gautam Buddha Nagar', 'Uttar Pradesh'),
-  ('Ghaziabad', 'Uttar Pradesh'),
-  ('Ghazipur', 'Uttar Pradesh'),
-  ('Gonda', 'Uttar Pradesh'),
-  ('Gorakhpur', 'Uttar Pradesh'),
-  ('Hamirpur', 'Uttar Pradesh'),
-  ('Hapur', 'Uttar Pradesh'),
-  ('Hardoi', 'Uttar Pradesh'),
-  ('Hathras', 'Uttar Pradesh'),
-  ('Jalaun', 'Uttar Pradesh'),
-  ('Jaunpur', 'Uttar Pradesh'),
-  ('Jhansi', 'Uttar Pradesh'),
-  ('Kannauj', 'Uttar Pradesh'),
-  ('Kanpur Dehat', 'Uttar Pradesh'),
-  ('Kanpur Nagar', 'Uttar Pradesh'),
-  ('Kasganj', 'Uttar Pradesh'),
-  ('Kaushambi', 'Uttar Pradesh'),
-  ('Kushinagar', 'Uttar Pradesh'),
-  ('Lakhimpur Kheri', 'Uttar Pradesh'),
-  ('Lalitpur', 'Uttar Pradesh'),
-  ('Lucknow', 'Uttar Pradesh'),
-  ('Maharajganj', 'Uttar Pradesh'),
-  ('Mahoba', 'Uttar Pradesh'),
-  ('Mainpuri', 'Uttar Pradesh'),
-  ('Mathura', 'Uttar Pradesh'),
-  ('Mau', 'Uttar Pradesh'),
-  ('Meerut', 'Uttar Pradesh'),
-  ('Mirzapur', 'Uttar Pradesh'),
-  ('Moradabad', 'Uttar Pradesh'),
-  ('Muzaffarnagar', 'Uttar Pradesh'),
-  ('Pilibhit', 'Uttar Pradesh'),
-  ('Pratapgarh', 'Uttar Pradesh'),
-  ('Prayagraj', 'Uttar Pradesh'),
-  ('Raebareli', 'Uttar Pradesh'),
-  ('Rampur', 'Uttar Pradesh'),
-  ('Saharanpur', 'Uttar Pradesh'),
-  ('Sambhal', 'Uttar Pradesh'),
-  ('Sant Kabir Nagar', 'Uttar Pradesh'),
-  ('Shahjahanpur', 'Uttar Pradesh'),
-  ('Shamli', 'Uttar Pradesh'),
-  ('Shravasti', 'Uttar Pradesh'),
-  ('Siddharthnagar', 'Uttar Pradesh'),
-  ('Sitapur', 'Uttar Pradesh'),
-  ('Sonbhadra', 'Uttar Pradesh'),
-  ('Sultanpur', 'Uttar Pradesh'),
-  ('Unnao', 'Uttar Pradesh'),
-  ('Varanasi', 'Uttar Pradesh')
-ON CONFLICT (name) DO NOTHING;
 
 -- ============================================
 -- Verification queries
