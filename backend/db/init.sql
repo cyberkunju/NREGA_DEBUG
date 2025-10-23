@@ -87,14 +87,19 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE O
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO etl_user;
 
 -- ============================================
--- Load sample data for initial testing
+-- Data Loading
 -- ============================================
--- This will load sample data from sample-data.sql if it exists
--- Districts will also be populated automatically by the ETL service
--- when it fetches data from the government API.
-
--- First, ensure we have the districts from sample data
--- The sample-data.sql will be loaded separately after this script
+-- Districts and performance data will be automatically populated by the ETL service
+-- when it fetches data from the government API (data.gov.in).
+-- 
+-- To populate data, run:
+--   docker compose --profile etl run --rm etl
+-- 
+-- Or use the setup script:
+--   ./setup-with-real-data.sh    (Linux/Mac)
+--   setup-with-real-data.bat     (Windows)
+--
+-- This ensures only REAL government data is used, with no sample/test/demo data.
 
 -- ============================================
 -- Verification queries
