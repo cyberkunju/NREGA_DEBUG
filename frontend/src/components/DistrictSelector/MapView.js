@@ -33,21 +33,19 @@ const MapView = ({ onDistrictSelect }) => {
     try {
       setLoading(true);
       
-      // Note: Map view is currently simplified to show India's map.
-      // Districts are accessible via the search bar.
-      // In future, actual district boundary GeoJSON data can be loaded here.
+      // Load district GeoJSON data from public folder
+      const response = await fetch('/districts.geojson');
       
-      // For now, we show an empty feature collection
-      // The search functionality provides access to all districts
-      const mockDistrictData = {
-        type: 'FeatureCollection',
-        features: []
-      };
-
-      setDistrictData(mockDistrictData);
+      if (!response.ok) {
+        throw new Error('Failed to load district data');
+      }
+      
+      const geoJsonData = await response.json();
+      setDistrictData(geoJsonData);
       setLoading(false);
     } catch (err) {
-      setError('Failed to load map data');
+      console.error('Error loading district boundaries:', err);
+      setError('Failed to load map data. Please use search to find your district.');
       setLoading(false);
     }
   };
@@ -121,7 +119,8 @@ const MapView = ({ onDistrictSelect }) => {
     <div className="map-view">
       <div className="map-instructions">
         <p>🔍 Use the search bar above to find and select your district</p>
-        <p>📍 Map shows India - all districts across India are available via search</p>
+        <p>📍 Click on any district marker on the map to view its report card</p>
+        <p>🇮🇳 Showing major districts across India - search for more districts</p>
       </div>
       
       <MapContainer
