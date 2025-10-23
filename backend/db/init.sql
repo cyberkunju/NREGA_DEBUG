@@ -87,10 +87,14 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE O
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO etl_user;
 
 -- ============================================
--- Note: Districts will be populated automatically by the ETL service
--- when it fetches data from the government API.
--- No sample data is needed here as the ETL will ensure all districts exist.
+-- Load sample data for initial testing
 -- ============================================
+-- This will load sample data from sample-data.sql if it exists
+-- Districts will also be populated automatically by the ETL service
+-- when it fetches data from the government API.
+
+-- First, ensure we have the districts from sample data
+-- The sample-data.sql will be loaded separately after this script
 
 -- ============================================
 -- Verification queries
@@ -98,5 +102,6 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO et
 -- Run these to verify the setup:
 -- SELECT COUNT(*) FROM districts;
 -- SELECT * FROM districts LIMIT 5;
+-- SELECT COUNT(*) FROM monthly_performance;
 -- \du (to list users)
 -- \dp (to list table permissions)
