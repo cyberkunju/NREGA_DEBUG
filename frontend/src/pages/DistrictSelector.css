@@ -1,0 +1,147 @@
+.district-selector {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.selector-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.selector-header h1 {
+  font-size: 32px;
+  color: #2c3e50;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 18px;
+  color: #7f8c8d;
+}
+
+.loading-container,
+.error-container {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 20px;
+  border: 5px solid #f3f3f3;
+  border-top: 5px solid #4CAF50;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.error-message {
+  color: #e74c3c;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+.retry-button {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.retry-button:hover {
+  background-color: #45a049;
+}
+
+.location-section {
+  margin-bottom: 40px;
+}
+
+.skip-button {
+  display: block;
+  margin: 20px auto 0;
+  background: transparent;
+  color: #2196F3;
+  border: 2px solid #2196F3;
+  padding: 10px 20px;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.skip-button:hover {
+  background-color: #2196F3;
+  color: white;
+}
+
+.search-section {
+  margin-bottom: 40px;
+}
+
+.search-section h2,
+.map-section h2 {
+  text-align: center;
+  font-size: 24px;
+  color: #34495e;
+  margin-bottom: 20px;
+}
+
+.map-section {
+  margin-top: 40px;
+}
+
+.map-toggle-section {
+  text-align: center;
+  margin-top: 30px;
+}
+
+.show-map-button {
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.show-map-button:hover {
+  background-color: #1976d2;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .district-selector {
+    padding: 16px;
+  }
+
+  .selector-header h1 {
+    font-size: 24px;
+  }
+
+  .subtitle {
+    font-size: 16px;
+  }
+
+  .search-section h2,
+  .map-section h2 {
+    font-size: 20px;
+  }
+}
+
+.district-selector h2 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+}

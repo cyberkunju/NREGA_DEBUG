@@ -1,0 +1,97 @@
+.map-view {
+  width: 100%;
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 0 16px;
+}
+
+.map-view.loading,
+.map-view.error {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.map-view .loading-spinner {
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 20px;
+  border: 5px solid #f3f3f3;
+  border-top: 5px solid #4CAF50;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.map-instructions {
+  background: #e3f2fd;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.map-instructions p {
+  margin: 0 0 12px 0;
+  font-size: 16px;
+  color: #1976d2;
+}
+
+.zoom-up-button {
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.zoom-up-button:hover {
+  background-color: #1976d2;
+}
+
+/* Leaflet map container */
+.leaflet-container {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Custom marker styles */
+.leaflet-popup-content-wrapper {
+  border-radius: 8px;
+}
+
+.leaflet-popup-content {
+  margin: 12px;
+  font-size: 14px;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .map-view {
+    padding: 0 8px;
+  }
+
+  .map-instructions {
+    padding: 12px;
+  }
+
+  .map-instructions p {
+    font-size: 14px;
+  }
+
+  .leaflet-container {
+    height: 400px !important;
+  }
+}
+
+/* Ensure map loads properly */
+.leaflet-container {
+  height: 500px;
+  width: 100%;
+}

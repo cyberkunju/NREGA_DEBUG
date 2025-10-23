@@ -1,0 +1,21 @@
+{
+  "name": "mgnrega-etl",
+  "version": "1.0.0",
+  "description": "ETL service for fetching and storing MGNREGA data",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "jest"
+  },
+  "keywords": ["mgnrega", "etl", "data-pipeline"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "pg": "^8.11.3",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}

@@ -1,0 +1,50 @@
+/* ===================================
+   App Container Layout
+   =================================== */
+
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-background);
+}
+
+.main-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-lg);
+}
+
+/* ===================================
+   Responsive Adjustments
+   =================================== */
+
+/* Mobile devices (up to 576px) */
+@media (max-width: 576px) {
+  .main-content {
+    padding: var(--spacing-sm);
+  }
+}
+
+/* Small tablets (576px to 768px) */
+@media (min-width: 576px) and (max-width: 768px) {
+  .main-content {
+    padding: var(--spacing-md);
+  }
+}
+
+/* Tablets and up (768px+) */
+@media (min-width: 768px) {
+  .main-content {
+    padding: var(--spacing-xl);
+  }
+}
+
+/* Desktop and up (992px+) */
+@media (min-width: 992px) {
+  .main-content {
+    padding: var(--spacing-2xl) var(--spacing-xl);
+  }
+}

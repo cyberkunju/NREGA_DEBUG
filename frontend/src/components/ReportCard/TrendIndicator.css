@@ -1,0 +1,39 @@
+.trend-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.trend-icon {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.trend-label {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .trend-icon {
+    font-size: 28px;
+  }
+  
+  .trend-label {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .trend-icon {
+    font-size: 24px;
+  }
+  
+  .trend-label {
+    font-size: 14px;
+  }
+}

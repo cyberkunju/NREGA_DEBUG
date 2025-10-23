@@ -1,0 +1,104 @@
+.location-detector {
+  text-align: center;
+  padding: 40px 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  margin: 20px auto;
+}
+
+.location-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+
+.location-detector h3 {
+  font-size: 24px;
+  margin-bottom: 12px;
+  color: #333;
+}
+
+.location-detector p {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  margin: 20px auto;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #4CAF50;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.location-detector.success {
+  background: #e8f5e9;
+  border: 2px solid #4CAF50;
+}
+
+.location-detector.success .location-icon {
+  color: #4CAF50;
+}
+
+.location-detector.error {
+  background: #ffebee;
+  border: 2px solid #f44336;
+}
+
+.location-detector.error .location-icon {
+  color: #f44336;
+}
+
+.error-message {
+  color: #d32f2f;
+  font-weight: 500;
+}
+
+.retry-button {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  margin-top: 10px;
+}
+
+.retry-button:hover {
+  background-color: #45a049;
+}
+
+.retry-button:active {
+  transform: scale(0.98);
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .location-detector {
+    padding: 30px 16px;
+    margin: 16px;
+  }
+
+  .location-icon {
+    font-size: 48px;
+  }
+
+  .location-detector h3 {
+    font-size: 20px;
+  }
+
+  .location-detector p {
+    font-size: 14px;
+  }
+}
