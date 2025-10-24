@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Coordinate Mapping</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        .mapping-result { margin: 5px 0; padding: 5px; background: #f5f5f5; }
+    </style>
+</head>
+<body>
+    <h1>MGNREGA Coordinate Mapping Test</h1>
+    
+    <div class="test-section">
+        <h2>Test District Name Mapping</h2>
+        <button onclick="testCoordinateMapping()">Test Coordinate Mapping</button>
+        <div id="mapping-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test Performance Data Loading</h2>
+        <button onclick="testPerformanceLoading()">Test Performance Loading</button>
+        <div id="performance-result"></div>
+    </div>
+
+    <script>
+        // Sample coordinate mapping logic (simplified version of what's in MapView.js)
+        const districtCoordinates = {
+            'Gaya': [24.7955, 85.0002],
+            'Patna': [25.5941, 85.1376],
+            'Aurangabad': [24.7500, 84.3667], // Bihar
+            'West Champaran': [27.0333, 84.0500],
+            'East Champaran': [26.6500, 84.9167],
+            'Jaipur': [26.9124, 75.7873],
+            'Mumbai': [19.0760, 72.8777],
+            'Pune': [18.5204, 73.8567],
+            'Agra': [27.1767, 78.0081]
+        };
+
+        function getCoordinateKey(districtName, stateName) {
+            const nameMapping = {
+                'Auranagabad': 'Aurangabad',
+                'Pashchim Champaran': 'West Champaran',
+                'Purbi Champaran': 'East Champaran',
+                'Kaimur (bhabua)': 'Kaimur',
+                'Chatrapati Sambhaji Nagar': 'Aurangabad (MH)',
+                'Dharashiv': 'Osmanabad'
+            };
+            
+            const mappedName = nameMapping[districtName];
+            if (mappedName && districtCoordinates[mappedName]) {
+                return mappedName;
+            }
+            
+            if (districtCoordinates[districtName]) {
+                return districtName;
+            }
+            
+            return null;
+        }
+
+        async function testCoordinateMapping() {
+            try {
+                const response = await fetch('http://localhost:3001/api/districts');
+                const data = await response.json();
+                
+                // Test mapping for Bihar districts
+                const biharDistricts = data.districts.filter(d => d.state === 'Bihar');
+                let mappedCount = 0;
+                let unmappedCount = 0;
+                let results = [];
+                
+                biharDistricts.forEach(district => {
+                    const coordinateKey = getCoordinateKey(district.name, district.state);
+                    if (coordinateKey) {
+                        mappedCount++;
+                        results.push(`✓ ${district.name} → ${coordinateKey}`);
+                    } else {
+                        unmappedCount++;
+                        results.push(`✗ ${district.name} → No mapping found`);
+                    }
+                });
+                
+                let html = `<p class="info">Bihar Districts: ${mappedCount} mapped, ${unmappedCount} unmapped</p>`;
+                html += results.slice(0, 10).map(r => `<div class="mapping-result">${r}</div>`).join('');
+                if (results.length > 10) {
+                    html += `<p>... and ${results.length - 10} more</p>`;
+                }
+                
+                document.getElementById('mapping-result').innerHTML = html;
+            } catch (error) {
+                document.getElementById('mapping-result').innerHTML = 
+                    `<p class="error">❌ Error: ${error.message}</p>`;
+            }
+        }
+        
+        async function testPerformanceLoading() {
+            const testDistricts = [
+                { name: 'Gaya', state: 'Bihar' },
+                { name: 'Jaipur', state: 'Rajasthan' },
+                { name: 'Pune', state: 'Maharashtra' }
+            ];
+            
+            let results = [];
+            
+            for (const district of testDistricts) {
+                try {
+                    // Add delay to avoid rate limiting
+                    if (results.length > 0) {
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                    }
+                    
+                    const response = await fetch(`http://localhost:3001/api/performance/${encodeURIComponent(district.state)}/${encodeURIComponent(district.name)}`);
+                    
+                    if (response.status === 429) {
+                        results.push(`⏳ ${district.name}, ${district.state}: Rate limited`);
+                        continue;
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        results.push(`✓ ${district.name}, ${district.state}: ${data.currentMonth?.paymentPercentage || 'N/A'}%`);
+                    } else {
+                        results.push(`✗ ${district.name}, ${district.state}: ${data.error?.message || 'Error'}`);
+                    }
+                } catch (error) {
+                    results.push(`✗ ${district.name}, ${district.state}: ${error.message}`);
+                }
+            }
+            
+            const html = results.map(r => `<div class="mapping-result">${r}</div>`).join('');
+            document.getElementById('performance-result').innerHTML = html;
+        }
+    </script>
+</body>
+</html>

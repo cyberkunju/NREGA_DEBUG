@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Map Loading Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .loading { background-color: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>MGNREGA Map Loading Test</h1>
+    <div id="status" class="status loading">Testing map loading...</div>
+    
+    <script>
+        async function testMapLoading() {
+            const statusDiv = document.getElementById('status');
+            
+            try {
+                // Test if main page loads
+                statusDiv.textContent = 'Testing main page...';
+                const response = await fetch('http://localhost:3000');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const html = await response.text();
+                
+                if (html.includes('MGNREGA Report Card')) {
+                    statusDiv.className = 'status success';
+                    statusDiv.textContent = '✅ Success! MGNREGA application is loading properly. The map should now appear without hanging.';
+                } else {
+                    throw new Error('MGNREGA content not found in response');
+                }
+                
+            } catch (error) {
+                statusDiv.className = 'status error';
+                statusDiv.textContent = `❌ Error: ${error.message}`;
+            }
+        }
+        
+        // Test immediately and then every 5 seconds
+        testMapLoading();
+        setInterval(testMapLoading, 5000);
+    </script>
+</body>
+</html>

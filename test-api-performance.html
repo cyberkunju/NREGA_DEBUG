@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Performance Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-result { padding: 10px; margin: 5px 0; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .warning { background-color: #fff3cd; color: #856404; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        #results { max-height: 400px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <h1>MGNREGA API Performance Test</h1>
+    <button onclick="testAPIPerformance()">Test API Performance</button>
+    <button onclick="clearResults()">Clear Results</button>
+    
+    <div id="results"></div>
+    
+    <script>
+        const resultsDiv = document.getElementById('results');
+        
+        function addResult(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+            resultsDiv.appendChild(div);
+            resultsDiv.scrollTop = resultsDiv.scrollHeight;
+        }
+        
+        function clearResults() {
+            resultsDiv.innerHTML = '';
+        }
+        
+        async function testAPIPerformance() {
+            addResult('Starting API performance test...', 'info');
+            
+            try {
+                // Test 1: Districts endpoint
+                const start1 = Date.now();
+                const districtsResponse = await fetch('http://localhost:3001/api/districts');
+                const duration1 = Date.now() - start1;
+                
+                if (districtsResponse.ok) {
+                    const data = await districtsResponse.json();
+                    addResult(`✅ Districts API: ${duration1}ms (${data.districts.length} districts)`, 'success');
+                } else {
+                    addResult(`❌ Districts API failed: ${districtsResponse.status}`, 'error');
+                    return;
+                }
+                
+                // Test 2: Performance endpoint (single request)
+                const start2 = Date.now();
+                const perfResponse = await fetch('http://localhost:3001/api/performance/Uttar Pradesh/Agra');
+                const duration2 = Date.now() - start2;
+                
+                if (perfResponse.ok) {
+                    addResult(`✅ Single Performance API: ${duration2}ms`, 'success');
+                } else {
+                    addResult(`❌ Performance API failed: ${perfResponse.status}`, 'error');
+                }
+                
+                // Test 3: Multiple concurrent requests (simulate frontend batch)
+                addResult('Testing 5 concurrent performance requests...', 'info');
+                const testDistricts = [
+                    ['Uttar Pradesh', 'Agra'],
+                    ['Uttar Pradesh', 'Lucknow'],
+                    ['Maharashtra', 'Mumbai'],
+                    ['Karnataka', 'Bengaluru'],
+                    ['Tamil Nadu', 'Chennai']
+                ];
+                
+                const start3 = Date.now();
+                const promises = testDistricts.map(([state, district]) => 
+                    fetch(`http://localhost:3001/api/performance/${encodeURIComponent(state)}/${encodeURIComponent(district)}`)
+                );
+                
+                const results = await Promise.allSettled(promises);
+                const duration3 = Date.now() - start3;
+                
+                const successful = results.filter(r => r.status === 'fulfilled' && r.value.ok).length;
+                const failed = results.length - successful;
+                
+                if (successful > 0) {
+                    addResult(`✅ Concurrent requests: ${duration3}ms (${successful} success, ${failed} failed)`, 'success');
+                } else {
+                    addResult(`❌ All concurrent requests failed`, 'error');
+                }
+                
+                // Test 4: Rate limiting test
+                addResult('Testing rate limiting (10 rapid requests)...', 'info');
+                const start4 = Date.now();
+                const rapidPromises = Array(10).fill().map(() => 
+                    fetch('http://localhost:3001/api/performance/Uttar Pradesh/Agra')
+                );
+                
+                const rapidResults = await Promise.allSettled(rapidPromises);
+                const duration4 = Date.now() - start4;
+                
+                const rapidSuccessful = rapidResults.filter(r => r.status === 'fulfilled' && r.value.ok).length;
+                const rateLimited = rapidResults.filter(r => r.status === 'fulfilled' && r.value.status === 429).length;
+                
+                addResult(`📊 Rate limit test: ${duration4}ms (${rapidSuccessful} success, ${rateLimited} rate limited)`, 
+                    rateLimited > 0 ? 'warning' : 'success');
+                
+                addResult('API performance test completed!', 'info');
+                
+            } catch (error) {
+                addResult(`❌ Test failed: ${error.message}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html>
