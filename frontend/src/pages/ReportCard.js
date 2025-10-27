@@ -1,13 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getPerformance } from '../services/api';
+import ReportCardHeader from '../components/ReportCard/ReportCardHeader';
+import NaturalLanguageSummary from '../components/ReportCard/NaturalLanguageSummary';
+import DetailedMetricsSection from '../components/ReportCard/DetailedMetricsSection';
 import { MetricCard, TrendIndicator } from '../components/ReportCard';
-import { 
-  formatNumber, 
-  formatDate, 
+import {
+  formatNumber,
+  formatDate,
   formatPercentage,
-  getColorForPercentage, 
-  isDataOutdated 
+  getColorForPercentage,
+  isDataOutdated,
+  classifyPaymentPerformance,
 } from '../utils/formatters';
 import './ReportCard.css';
 
@@ -39,23 +43,66 @@ const ReportCard = () => {
     }
   }, [districtName]);
 
-  const handleRetry = () => {
-    setError(null);
-    setLoading(true);
-    window.location.reload();
-  };
-
   const handleBackToSelector = () => {
     navigate('/');
   };
+
+  // Calculate derived values with useMemo hooks BEFORE any conditional returns
+  const { currentMonth, trend, lastUpdated, state } = performanceData || {};
+  const isOutdated = lastUpdated ? isDataOutdated(lastUpdated) : false;
+  const paymentColor = currentMonth ? getColorForPercentage(currentMonth.paymentPercentage) : '#ccc';
+  const paymentClassification = currentMonth ? classifyPaymentPerformance(currentMonth.paymentPercentage) : 'average';
+
+  const trendConfig = useMemo(() => {
+    switch (trend) {
+      case 'improving':
+        return {
+          label: 'Improving',
+          indicator: 'positive',
+          icon: '↑',
+          description: 'More workers are being paid on time compared to last month.',
+        };
+      case 'declining':
+        return {
+          label: 'Declining',
+          indicator: 'negative',
+          icon: '↓',
+          description: 'Timely payments have fallen since last month.',
+        };
+      case 'stable':
+      default:
+        return {
+          label: 'Stable',
+          indicator: 'neutral',
+          icon: '→',
+          description: 'Payment performance is holding steady compared to last month.',
+        };
+    }
+  }, [trend]);
+
+  const paymentIndicator = useMemo(() => {
+    switch (paymentClassification) {
+      case 'excellent':
+      case 'good':
+        return 'positive';
+      case 'average':
+        return 'neutral';
+      case 'below_average':
+        return 'warning';
+      case 'poor':
+        return 'negative';
+      default:
+        return 'neutral';
+    }
+  }, [paymentClassification]);
 
   // Loading state
   if (loading) {
     return (
       <div className="report-card-page">
-        <div className="loading-container">
-          <div className="loading-spinner"></div>
-          <p className="loading-text">Loading performance data...</p>
+        <div className="loading-state" role="status" aria-live="polite">
+          <div className="loading-spinner" />
+          <p>Loading performance data…</p>
         </div>
       </div>
     );
@@ -65,35 +112,13 @@ const ReportCard = () => {
   if (error) {
     return (
       <div className="report-card-page">
-        <div className="error-container">
-          <div className="error-icon">⚠️</div>
-          <h2 className="error-title">Unable to Load Data</h2>
-          <p className="error-message">
-            {error.message || 'An error occurred while fetching performance data.'}
-          </p>
-          {error.suggestions && error.suggestions.length > 0 && (
-            <div className="error-suggestions">
-              <p>Did you mean:</p>
-              <ul>
-                {error.suggestions.map((suggestion, index) => (
-                  <li key={index}>
-                    <button 
-                      className="suggestion-button"
-                      onClick={() => navigate(`/district/${suggestion}`)}
-                    >
-                      {suggestion}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+        <div className="error-state" role="alert">
+          <div className="error-icon" aria-hidden="true">⚠</div>
+          <h2>Unable to load district data</h2>
+          <p>{error.message || 'Please check your connection or try again later.'}</p>
           <div className="error-actions">
-            <button className="retry-button" onClick={handleRetry}>
-              Try Again
-            </button>
-            <button className="back-button" onClick={handleBackToSelector}>
-              Back to District Selector
+            <button type="button" className="secondary-button" onClick={handleBackToSelector}>
+              Back to selector
             </button>
           </div>
         </div>
@@ -105,91 +130,89 @@ const ReportCard = () => {
   if (!performanceData || !performanceData.currentMonth) {
     return (
       <div className="report-card-page">
-        <div className="error-container">
-          <div className="error-icon">📊</div>
-          <h2 className="error-title">No Data Available</h2>
-          <p className="error-message">
-            No performance data is available for {districtName} yet.
-          </p>
-          <button className="back-button" onClick={handleBackToSelector}>
-            Back to District Selector
+        <div className="error-state" role="status">
+          <div className="error-icon" aria-hidden="true">📊</div>
+          <h2>We don’t have data for {districtName} yet</h2>
+          <p>Please try another district or check back again soon.</p>
+          <button type="button" className="secondary-button" onClick={handleBackToSelector}>
+            Back to selector
           </button>
         </div>
       </div>
     );
   }
 
-  const { currentMonth, trend, lastUpdated } = performanceData;
-  const isOutdated = isDataOutdated(lastUpdated);
-  const paymentColor = getColorForPercentage(currentMonth.paymentPercentage);
-
   return (
     <div className="report-card-page">
       <div className="report-card-container">
-        {/* Header */}
-        <div className="report-card-header">
-          <button className="back-link" onClick={handleBackToSelector}>
-            ← Back
-          </button>
-          <h1 className="district-name">{performanceData.district}</h1>
-          <p className="report-period">
-            {currentMonth.month} {currentMonth.year}
-          </p>
-        </div>
+        <ReportCardHeader
+          districtName={performanceData.district}
+          stateName={state}
+          month={currentMonth.month}
+          year={currentMonth.year}
+          lastUpdated={lastUpdated}
+          onBackClick={handleBackToSelector}
+        />
 
-        {/* Outdated data warning */}
         {isOutdated && (
-          <div className="warning-banner">
-            <span className="warning-icon">⚠️</span>
-            <span className="warning-text">
-              This data may be outdated. Last updated: {formatDate(lastUpdated)}
+          <aside className="data-banner" role="note">
+            <span className="data-banner__icon" aria-hidden="true">⚠</span>
+            <span>
+              This data may be outdated. Last updated {formatDate(lastUpdated)}.
             </span>
-          </div>
+          </aside>
         )}
 
-        {/* Metrics Grid */}
-        <div className="metrics-grid">
-          <MetricCard
-            title="Payments on Time"
-            value={formatPercentage(currentMonth.paymentPercentage)}
-            color={paymentColor}
-            icon="💰"
-          />
-          
-          <MetricCard
-            title="Families Who Got Work"
-            value={formatNumber(currentMonth.totalHouseholds)}
-            color="#2196F3"
-            icon="👨‍👩‍👧‍👦"
-          />
-          
-          <MetricCard
-            title="Average Days of Work"
-            value={currentMonth.averageDays}
-            unit=" days"
-            color="#9C27B0"
-            icon="📅"
-          />
-          
-          <div className="metric-card trend-card" style={{ borderColor: '#FF9800' }}>
-            <div className="metric-card-header">
-              <span className="metric-icon" role="img" aria-label="Performance Trend">
-                📈
-              </span>
-              <h3 className="metric-title">Performance Trend</h3>
-            </div>
-            <div className="metric-value-container">
-              <TrendIndicator trend={trend} />
-            </div>
-          </div>
-        </div>
+        <NaturalLanguageSummary performanceData={performanceData} />
 
-        {/* Footer with last updated */}
-        <div className="report-card-footer">
-          <p className="last-updated">
-            Last updated: {formatDate(lastUpdated)}
-          </p>
-        </div>
+        <section className="primary-metrics" aria-labelledby="primary-metrics-heading">
+          <h2 id="primary-metrics-heading" className="sr-only">Primary metrics</h2>
+          <div className="metrics-grid">
+            <MetricCard
+              title="Payments on time"
+              value={formatPercentage(currentMonth.paymentPercentage)}
+              icon="₹"
+              indicator={paymentIndicator}
+              accentColor={paymentColor}
+              description="Share of wages paid within 15 days."
+            />
+
+            <MetricCard
+              title="Families who got work"
+              value={formatNumber(currentMonth.totalHouseholds)}
+              icon="👥"
+              indicator="neutral"
+              description="Households that received employment this month."
+            />
+
+            <MetricCard
+              title="Average days of work"
+              value={currentMonth.averageDays?.toFixed(1) ?? '0.0'}
+              unit=" days"
+              icon="📅"
+              indicator="neutral"
+              description="Average number of days of work provided per household."
+            />
+
+            <MetricCard
+              title="Performance trend"
+              value={trendConfig.label}
+              icon={trendConfig.icon}
+              indicator={trendConfig.indicator}
+              description={trendConfig.description}
+            />
+          </div>
+        </section>
+
+        <section className="trend-indicator-section" aria-label="Trend indicator">
+          <TrendIndicator trend={trend} />
+        </section>
+
+        <DetailedMetricsSection performanceData={performanceData} />
+
+        <footer className="report-card-footer">
+          <p className="last-updated">Last updated: {formatDate(lastUpdated)}</p>
+        </footer>
       </div>
     </div>
   );

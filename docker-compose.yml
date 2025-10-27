@@ -68,7 +68,7 @@ services:
     stdin_open: true
     tty: true
 
-  # ETL Service (optional, runs on demand)
+  # ETL Service (runs continuously with cron scheduler)
   etl:
     build:
       context: ./etl
@@ -79,6 +79,7 @@ services:
       GOV_API_ENDPOINT: https://api.data.gov.in/resource/ee03643a-ee4c-48c2-ac30-9f2ff26ab722
       GOV_API_KEY: 579b464db66ec23bdd000001d68ccbbe91b645a3578141daa6dc3a34
       STATE_FILTER: ""
+      CRON_MODE: "true"
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: mgnrega
@@ -92,8 +93,7 @@ services:
       - /app/node_modules
     networks:
       - mgnrega-network
-    profiles:
-      - etl
+    restart: unless-stopped
     command: npm start
 
 volumes:

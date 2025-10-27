@@ -50,16 +50,43 @@ export const formatDate = (dateString) => {
  */
 export const getColorForPercentage = (percentage) => {
   if (percentage === null || percentage === undefined || isNaN(percentage)) {
-    return '#9E9E9E'; // Gray for unknown
+    return '#9E9E9E'; // Neutral grey for unknown values
   }
-  
-  if (percentage >= 90) {
-    return '#4CAF50'; // Green
-  } else if (percentage >= 70) {
-    return '#FFC107'; // Yellow
-  } else {
-    return '#F44336'; // Red
+
+  if (percentage >= 95) {
+    return '#26a69a'; // Accent teal for excellent performance
   }
+
+  if (percentage >= 85) {
+    return '#66bb6a'; // Muted green for good performance
+  }
+
+  if (percentage >= 75) {
+    return '#9e9e9e'; // Medium grey for average
+  }
+
+  if (percentage >= 60) {
+    return '#757575'; // Dark grey for below average
+  }
+
+  return '#616161'; // Darker grey for poor performance
+};
+
+/**
+ * Classify payment percentage into simplified buckets for UI badges and summaries
+ * @param {number} percentage
+ * @returns {('excellent'|'good'|'average'|'below_average'|'poor'|'unknown')} bucket name
+ */
+export const classifyPaymentPerformance = (percentage) => {
+  if (percentage === null || percentage === undefined || isNaN(percentage)) {
+    return 'unknown';
+  }
+
+  if (percentage >= 95) return 'excellent';
+  if (percentage >= 85) return 'good';
+  if (percentage >= 75) return 'average';
+  if (percentage >= 60) return 'below_average';
+  return 'poor';
 };
 
 /**
@@ -94,4 +121,77 @@ export const formatPercentage = (percentage) => {
     return '0%';
   }
   return `${percentage.toFixed(1)}%`;
+};
+
+const cleanValue = (value) => {
+  if (value === null || value === undefined) {
+    return null;
+  }
+
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null;
+  }
+
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value.replace(/,/g, ''));
+    return Number.isFinite(parsed) ? parsed : value.trim();
+  }
+
+  return null;
+};
+
+const buildMetric = (label, value, formatter = (val) => val) => {
+  const cleaned = cleanValue(value);
+  return {
+    label,
+    value: cleaned !== null && cleaned !== undefined ? formatter(cleaned) : 'Data not available'
+  };
+};
+
+/**
+ * Transform currentMonth data into grouped detailed metrics for the UI
+ * @param {Object} performanceData
+ * @returns {{workAndWages: Array, projectStatus: Array, inclusionFocus: Array}}
+ */
+export const processDetailedMetrics = (performanceData) => {
+  const current = performanceData?.currentMonth || {};
+
+  return {
+    workAndWages: [
+      buildMetric('Average daily wage', current.averageDailyWage, (val) => `₹${formatNumber(val)}`),
+      buildMetric('Total wage payments', current.totalWagePayments, (val) => `₹${formatNumber(val)}`),
+      buildMetric('Wage payment delay', current.wagePaymentDelay, (val) => `${val} days`)
+    ],
+    projectStatus: [
+      buildMetric('Ongoing projects', current.ongoingProjects, formatNumber),
+      buildMetric('Completed projects', current.completedProjects, formatNumber),
+      buildMetric('Project completion rate', current.projectCompletionRate, formatPercentage)
+    ],
+    inclusionFocus: [
+      buildMetric('Women participation', current.womenParticipation, formatPercentage),
+      buildMetric('SC/ST participation', current.scStParticipation, formatPercentage),
+      buildMetric('Persons with disabilities participation', current.disabledParticipation, formatPercentage)
+    ]
+  };
+};
+
+/**
+ * Determine if any detailed metric data is available
+ * @param {Object} performanceData
+ * @returns {boolean}
+ */
+export const hasDetailedMetrics = (performanceData) => {
+  const current = performanceData?.currentMonth || {};
+
+  return [
+    current.averageDailyWage,
+    current.totalWagePayments,
+    current.wagePaymentDelay,
+    current.ongoingProjects,
+    current.completedProjects,
+    current.projectCompletionRate,
+    current.womenParticipation,
+    current.scStParticipation,
+    current.disabledParticipation
+  ].some((value) => value !== null && value !== undefined);
 };

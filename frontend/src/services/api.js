@@ -141,6 +141,35 @@ export const getDistricts = async () => {
 };
 
 /**
+ * Fetch performance data for ALL districts in a single request
+ * This replaces 736 individual API calls with 1 bulk call
+ * @returns {Promise<Object>} All districts with performance metrics
+ */
+export const getAllPerformance = async () => {
+  try {
+    console.log('🔄 Fetching all district performance data in single request...');
+    const startTime = Date.now();
+    
+    const response = await retryRequest(() => 
+      apiClient.get('/performance/all')
+    );
+    
+    const loadTime = Date.now() - startTime;
+    
+    console.log('[getAllPerformance] Raw response:', response);
+    console.log('[getAllPerformance] Response data keys:', Object.keys(response.data || {}));
+    console.log('[getAllPerformance] Districts array:', response.data.districts);
+    console.log(`✅ Loaded ${response.data.metadata?.totalDistricts || 'unknown'} districts in ${loadTime}ms`);
+    console.log(`📅 Data last synced: ${response.data.metadata?.lastSync ? new Date(response.data.metadata.lastSync).toLocaleString() : 'unknown'}`);
+    
+    return response.data;
+  } catch (error) {
+    console.error('❌ Failed to fetch all performance data:', error);
+    throw handleError(error);
+  }
+};
+
+/**
  * Fetch performance data for a specific district
  * @param {string} districtName - Name of the district
  * @returns {Promise<Object>} Performance data object

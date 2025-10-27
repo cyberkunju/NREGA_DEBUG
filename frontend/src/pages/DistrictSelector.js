@@ -1,18 +1,20 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
-import { getDistricts } from '../services/api';
+import { getDistricts, getAllPerformance } from '../services/api';
 import SearchBar from '../components/DistrictSelector/SearchBar';
 import LocationDetector from '../components/DistrictSelector/LocationDetector';
+import IndiaDistrictMap from '../components/IndiaDistrictMap';
 import './DistrictSelector.css';
 
-// Lazy load MapView component for code splitting
-const MapView = lazy(() => import('../components/DistrictSelector/MapView'));
-
 const DistrictSelector = () => {
+  const navigate = useNavigate();
   const { actions } = useAppContext();
   const { setSelectedDistrict, setUserLocation } = actions;
   const [districts, setDistricts] = useState([]);
+  const [districtPerformance, setDistrictPerformance] = useState({});
   const [loading, setLoading] = useState(true);
+  const [mapLoading, setMapLoading] = useState(false);
   const [error, setError] = useState(null);
   const [locationStatus, setLocationStatus] = useState('detecting'); // detecting, failed, skipped
   const [showMap, setShowMap] = useState(false);
@@ -21,6 +23,23 @@ const DistrictSelector = () => {
     // Fetch district list
     fetchDistricts();
   }, []);
+
+  const performanceLoadedRef = React.useRef(false);
+
+  useEffect(() => {
+    // Load performance data when map is shown (only once)
+    if (showMap && districts.length > 0 && !performanceLoadedRef.current) {
+      console.log(`Loading performance data for ${districts.length} districts...`);
+      performanceLoadedRef.current = true;
+      loadPerformanceData();
+    } else {
+      console.log('Skip loading performance:', { 
+        showMap, 
+        districtsCount: districts.length, 
+        alreadyLoaded: performanceLoadedRef.current 
+      });
+    }
+  }, [showMap, districts]);
 
   const fetchDistricts = async () => {
     try {
@@ -36,6 +55,68 @@ const DistrictSelector = () => {
     } catch (err) {
       setError('Failed to load districts. Please try again.');
       setLoading(false);
+    }
+  };
+
+  const loadPerformanceData = async () => {
+    try {
+      setMapLoading(true);
+      console.log('🔄 Loading all district performance data in single request...');
+      
+      // Single API call instead of 736 individual calls
+      const response = await getAllPerformance();
+      
+      console.log('[DistrictSelector] API Response:', {
+        hasDistricts: !!response.districts,
+        districtsCount: response.districts?.length || 0,
+        hasData: !!response.data,
+        dataCount: response.data?.length || 0
+      });
+      
+      // Handle both possible response structures
+      const districts = response.districts || response.data || [];
+      
+      if (districts.length === 0) {
+        console.error('❌ No districts data received from API');
+        setMapLoading(false);
+        setError('No district data available. Please try again later.');
+        return;
+      }
+      
+      // Transform to map format (lowercase keys for case-insensitive matching)
+      const performanceData = {};
+      districts.forEach(district => {
+        const key = district.district.toLowerCase();
+        performanceData[key] = {
+          district: district.district,
+          state: district.state,
+          currentMonth: {
+            month: district.month,
+            year: district.year,
+            paymentPercentage: district.paymentPercentage,
+            totalHouseholds: district.totalHouseholds,
+            averageDays: district.averageDays,
+          },
+          trend: district.trend,
+          lastUpdated: district.lastUpdated,
+        };
+      });
+      
+      console.log(`[DistrictSelector] Transformed ${Object.keys(performanceData).length} districts`);
+      console.log(`[DistrictSelector] Sample keys:`, Object.keys(performanceData).slice(0, 10));
+      console.log(`[DistrictSelector] Sample data:`, performanceData[Object.keys(performanceData)[0]]);
+      
+      setDistrictPerformance(performanceData);
+      setMapLoading(false);
+      console.log('✅ Performance data loaded and state updated');
+      
+      console.log(`✅ Loaded ${response.metadata?.totalDistricts || districts.length} districts instantly`);
+      console.log(`📅 Data last synced: ${new Date(response.metadata?.lastSync).toLocaleString()}`);
+    } catch (error) {
+      console.error('❌ Error loading performance data:', error);
+      performanceLoadedRef.current = false; // Allow retry
+      setMapLoading(false);
+      setError('Failed to load district performance data. Please refresh the page.');
     }
   };
 
@@ -55,6 +136,15 @@ const DistrictSelector = () => {
 
   const handleDistrictSelect = (district) => {
     setSelectedDistrict(district);
+    // Navigate to report card
+    navigate(`/district/${encodeURIComponent(district)}`);
+  };
+
+  const handleMapDistrictClick = (districtData) => {
+    const districtName = districtData.name || districtData;
+    setSelectedDistrict(districtName);
+    // Navigate to report card
+    navigate(`/district/${encodeURIComponent(districtName)}`);
   };
 
   const handleSkipLocation = () => {
@@ -123,14 +213,18 @@ const DistrictSelector = () => {
       {locationStatus !== 'detecting' && showMap && (
         <div className="map-section">
           <h2>Or Select from Map</h2>
-          <Suspense fallback={
+          {mapLoading || Object.keys(districtPerformance).length === 0 ? (
             <div className="loading-container">
               <div className="loading-spinner"></div>
-              <p>Loading map...</p>
+              <p>Loading district performance data...</p>
             </div>
-          }>
-            <MapView onDistrictSelect={handleDistrictSelect} />
-          </Suspense>
+          ) : (
+            <IndiaDistrictMap
+              districtPerformance={districtPerformance}
+              onDistrictClick={handleMapDistrictClick}
+              loading={false}
+            />
+          )}
         </div>
       )}
 

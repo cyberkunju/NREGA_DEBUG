@@ -9,43 +9,36 @@ import './TrendIndicator.css';
  * @param {string} props.trend - Trend direction: 'improving', 'stable', or 'declining'
  */
 const TrendIndicator = ({ trend }) => {
-  const getTrendConfig = () => {
+  const config = (() => {
     switch (trend) {
       case 'improving':
         return {
-          icon: '⬆️',
+          icon: '↑',
           label: 'Improving',
-          color: '#4CAF50', // Green
-          className: 'trend-improving'
+          className: 'trend-improving',
         };
       case 'declining':
         return {
-          icon: '⬇️',
+          icon: '↓',
           label: 'Declining',
-          color: '#F44336', // Red
-          className: 'trend-declining'
+          className: 'trend-declining',
         };
       case 'stable':
       default:
         return {
-          icon: '➡️',
+          icon: '→',
           label: 'Stable',
-          color: '#9E9E9E', // Gray
-          className: 'trend-stable'
+          className: 'trend-stable',
         };
     }
-  };
-
-  const config = getTrendConfig();
+  })();
 
   return (
     <div className={`trend-indicator ${config.className}`}>
-      <span className="trend-icon" role="img" aria-label={config.label}>
+      <span className="trend-icon" aria-hidden="true">
         {config.icon}
       </span>
-      <span className="trend-label" style={{ color: config.color }}>
-        {config.label}
-      </span>
+      <span className="trend-label">{config.label}</span>
     </div>
   );
 };

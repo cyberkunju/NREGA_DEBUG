@@ -251,7 +251,51 @@ process.on('SIGTERM', async () => {
 
 // Run the ETL process
 if (require.main === module) {
-  main();
+  const cron = require('node-cron');
+  
+  // Check if running in cron mode (default for production)
+  const CRON_MODE = process.env.CRON_MODE !== 'false';
+  
+  if (CRON_MODE) {
+    console.log('⏰ ETL Service starting in CRON mode...');
+    console.log('📅 Schedule: Every 12 hours (2:00 AM and 2:00 PM)');
+    
+    // Schedule ETL to run every 12 hours (2 AM and 2 PM)
+    cron.schedule('0 2,14 * * *', async () => {
+      console.log('\n' + '='.repeat(80));
+      console.log('🔄 [CRON] Starting scheduled ETL refresh...');
+      console.log(`📅 Triggered at: ${new Date().toISOString()}`);
+      console.log('='.repeat(80) + '\n');
+      
+      try {
+        await main();
+        console.log('\n✅ [CRON] Scheduled ETL refresh completed successfully\n');
+      } catch (error) {
+        console.error('\n❌ [CRON] Scheduled ETL refresh failed:', error.message);
+        console.error('Stack trace:', error.stack);
+        console.error('⚠️  Will retry on next scheduled run\n');
+      }
+    });
+    
+    // Run ETL once immediately on startup
+    console.log('🚀 Running initial ETL load on startup...');
+    main().then(() => {
+      console.log('\n✅ Initial ETL load completed');
+      console.log('⏰ Service will now wait for scheduled runs at 2:00 AM and 2:00 PM');
+      console.log('📊 Next run: Check cron schedule above\n');
+    }).catch((error) => {
+      console.error('\n❌ Initial ETL load failed:', error.message);
+      console.error('⚠️  Service will continue and retry on next scheduled run\n');
+    });
+    
+    // Keep process running for cron jobs
+    console.log('🔄 ETL Service is running in background...');
+    console.log('💡 Press Ctrl+C to stop\n');
+  } else {
+    // One-time execution mode
+    console.log('🚀 ETL Service running in ONE-TIME mode...');
+    main();
+  }
 }
 
 module.exports = { main };

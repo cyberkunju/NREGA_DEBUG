@@ -1,34 +1,38 @@
 import React from 'react';
 import './MetricCard.css';
 
-/**
- * MetricCard Component
- * Displays a single performance metric with title, value, icon, and color coding
- * 
- * @param {Object} props
- * @param {string} props.title - Card title
- * @param {string|number} props.value - Metric value to display
- * @param {string} props.unit - Unit of measurement (optional)
- * @param {string} props.color - Background/border color based on performance
- * @param {string} props.icon - Emoji or icon to display
- */
-const MetricCard = ({ title, value, unit = '', color, icon }) => {
+const MetricCard = ({
+  title,
+  value,
+  unit = '',
+  icon,
+  indicator,
+  accentColor,
+  description,
+}) => {
+  const indicatorClass = indicator ? `metric-card--${indicator}` : '';
+  const style = accentColor ? { '--metric-accent': accentColor } : undefined;
+
   return (
-    <div className="metric-card" style={{ borderColor: color }}>
-      <div className="metric-card-header">
-        <span className="metric-icon" role="img" aria-label={title}>
-          {icon}
-        </span>
+    <article className={`metric-card ${indicatorClass}`} style={style}>
+      <header className="metric-card-header">
+        {icon && (
+          <span className="metric-icon" aria-hidden="true">
+            {icon}
+          </span>
+        )}
         <h3 className="metric-title">{title}</h3>
-      </div>
-      
+      </header>
+
       <div className="metric-value-container">
-        <div className="metric-value" style={{ color }}>
+        <span className="metric-value">
           {value}
           {unit && <span className="metric-unit">{unit}</span>}
-        </div>
+        </span>
       </div>
-    </div>
+
+      {description && <p className="metric-description">{description}</p>}
+    </article>
   );
 };
 
